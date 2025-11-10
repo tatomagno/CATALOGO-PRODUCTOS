@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Catálogo Fotográfico - Admin</title>
+<style>
+:root{
+  --bg:#f6f7f8;--fg:#1c1f23;--muted:#6b7280;--line:#e5e7eb;
+  --primary:#174b74;--primary-2:#0f3552;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--primary);color:#fff;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:16px;font-weight:700}
+header .brand{display:flex;gap:10px;align-items:center}
+header .brand img{height:36px;border-radius:6px;background:#fff}
+main{padding:14px;max-width:1000px;margin:0 auto}
+.section{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.section .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.section .hd h2{margin:0;font-size:15px}
+.section .bd{padding:12px 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 180px;min-width:140px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+input[type=text],textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+textarea{min-height:64px;resize:vertical}
+input[type=file]{width:100%}
+.btn{border:0;border-radius:10px;padding:10px 12px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-2)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:#000}
+.btn.warn{background:#b91c1c;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.card .imgs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.card .imgs img{width:100%;height:140px;object-fit:cover;background:#f2f2f2}
+.card .p{padding:10px}
+.card .p .marca{font-size:11px;color:var(--muted);text-transform:uppercase}
+.card .p .nombre{font-weight:700}
+.card .p .tipo{font-size:12px;color:#444}
+.card .ft{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="logo.jpg" alt="Logo" onerror="this.style.display='none'">
+    <h1>Catálogo Fotográfico - Admin</h1>
+  </div>
+  <div>
+    <button class="btn ghost" id="btnBackup">Exportar JSON</button>
+    <label class="btn ghost" for="inpRestore">Importar JSON</label>
+    <input id="inpRestore" type="file" accept="application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <!-- Filtros -->
+  <section class="section">
+    <div class="hd"><h2>Filtros</h2></div>
+    <div class="bd">
+      <div class="row">
+        <div><label>Marca</label><select id="filtroMarca"><option value="">(todas)</option></select></div>
+        <div><label>Tipo</label><select id="filtroTipo"><option value="">(todos)</option></select></div>
+        <div><label>Búsqueda</label><input type="text" id="filtroTexto" placeholder="Nombre o descripción"></div>
+        <div style="align-self:end"><button class="btn ghost" id="btnLimpiar">Limpiar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulario -->
+  <section class="section">
+    <div class="hd"><h2>Agregar / Editar producto</h2></div>
+    <div class="bd">
+      <div class="row">
+        <div><label>Nombre</label><input id="f_nombre" type="text" placeholder="Ej: Pan de Viena x6"></div>
+        <div><label>Marca</label><input id="f_marca" type="text" placeholder="Ej: El Abasto"></div>
+        <div><label>Tipo</label><input id="f_tipo" type="text" placeholder="Ej: Panificación"></div>
+      </div>
+
+      <div><label>Descripción</label><textarea id="f_desc" placeholder="Detalles del producto"></textarea></div>
+
+      <!-- GALERÍA + CÁMARA (evitamos HEIC; solo JPG/PNG) -->
+      <div class="row" style="margin-top:8px">
+        <div>
+          <label>Foto 1</label>
+          <input id="f_foto1" type="file" accept="image/jpeg,image/png"> <!-- Galería -->
+          <label class="btn ghost" for="f_cam1" style="margin-top:6px;display:inline-block">Tomar foto</label>
+          <input id="f_cam1" type="file" accept="image/jpeg,image/png" capture="environment" hidden> <!-- Cámara -->
+        </div>
+        <div>
+          <label>Foto 2 (opcional)</label>
+          <input id="f_foto2" type="file" accept="image/jpeg,image/png"> <!-- Galería -->
+          <label class="btn ghost" for="f_cam2" style="margin-top:6px;display:inline-block">Tomar foto</label>
+          <input id="f_cam2" type="file" accept="image/jpeg,image/png" capture="environment" hidden> <!-- Cámara -->
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <button class="btn primary" id="btnGuardar">Guardar</button>
+        <button class="btn ghost" id="btnNuevo">Nuevo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Acciones -->
+  <section class="section">
+    <div class="hd"><h2>Salida para cliente</h2></div>
+    <div class="bd">
+      <button class="btn primary" id="btnPDF">Generar PDF</button>
+      <button class="btn ghost" id="btnJSONCliente">Descargar JSON (catálogo filtrado)</button>
+      <button class="btn ghost" id="btnCompartir">Compartir PDF</button>
+      <p class="small">El PDF usa el listado filtrado actual. Incluye logo y fecha.</p>
+    </div>
+  </section>
+
+  <!-- Listado -->
+  <section class="section">
+    <div class="hd"><h2>Productos cargados</h2><span class="small" id="count"></span></div>
+    <div class="bd"><div id="grid" class="grid"></div></div>
+  </section>
+</main>
+
+<!-- jsPDF -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<script>
+/* ================== IndexedDB ================== */
+const DB_NAME='catalogoDB', DB_VER=1, STORE='items';
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'_id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbAll(){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readonly'),st=tx.objectStore(STORE),out=[];const q=st.openCursor();q.onsuccess=e=>{const c=e.target.result;c?(out.push(c.value),c.continue()):res(out)};q.onerror=()=>rej(q.error);});}
+async function idbDel(id){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.objectStore(STORE).delete(id);});}
+// Guardado compatible: si falla Blob en IndexedDB, guarda base64
+async function idbPut(item){
+  const db=await idbOpen();
+  try{
+    await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.objectStore(STORE).put(item);});
+    return true;
+  }catch(_){
+    try{
+      const patched={...item};
+      if(patched.foto1Blob){patched.foto1B64=await blobToDataURL(patched.foto1Blob);delete patched.foto1Blob;}
+      if(patched.foto2Blob){patched.foto2B64=await blobToDataURL(patched.foto2Blob);delete patched.foto2Blob;}
+      await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.objectStore(STORE).put(patched);});
+      return true;
+    }catch(e){alert('No se pudo guardar (IndexedDB no soportado). Abrí por http(s) o actualizá el navegador.');throw e;}
+  }
+}
+
+/* ================== Utils & Estado ================== */
+const $=s=>document.querySelector(s);
+let productos=[], lastPdfBlob=null;
+const filtros={marca:'',tipo:'',texto:''};
+// Deshabilitar hasta boot()
+;['btnPDF','btnJSONCliente','btnCompartir','btnGuardar','btnBackup','inpRestore','btnNuevo']
+ .forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true;});
+function uid(){return Math.random().toString(36).slice(2,9);}
+function uniq(a){return[...new Set(a)].filter(Boolean).sort();}
+function blobToDataURL(b){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b);});}
+function loadImage(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+
+/* ===== Validar imagen y comprimir ===== */
+function isSupportedImageType(m){return m&&(m==='image/jpeg'||m==='image/png');}
+function guardUnsupportedFile(f){if(!f)return null;if(!isSupportedImageType(f.type)){alert('Formato no soportado. Use JPG o PNG.');return null;}return f;}
+function imageFileToBlobCompressed(file,maxSide=1280,quality=0.78){
+  return new Promise((resolve,reject)=>{
+    const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height,r=w/h;
+      if(w>h&&w>maxSide){w=maxSide;h=Math.round(w/r);}else if(h>=w&&h>maxSide){h=maxSide;w=Math.round(h*r);}
+      const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);
+      c.toBlob(b=>b?resolve(b):reject(new Error('toBlob null')),'image/jpeg',quality);
+    };img.onerror=reject;img.src=fr.result;};fr.onerror=reject;fr.readAsDataURL(file);});
+}
+
+/* ================== Boot & Render ================== */
+async function boot(){
+  const rows=await idbAll();
+  // Soportar Blob o base64
+  productos=rows.map(r=>{
+    const url1=r.foto1Blob?URL.createObjectURL(r.foto1Blob):(r.foto1B64||'');
+    const url2=r.foto2Blob?URL.createObjectURL(r.foto2Blob):(r.foto2B64||'');
+    return {_id:r._id,nombre:r.nombre,marca:r.marca,tipo:r.tipo,descripcion:r.descripcion,_foto1URL:url1,_foto2URL:url2};
+  });
+  render();
+  // Habilitar
+  ['btnPDF','btnJSONCliente','btnCompartir','btnGuardar','btnBackup','inpRestore','btnNuevo']
+   .forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+}
+function refreshCombos(){
+  $('#filtroMarca').innerHTML='<option value="">(todas)</option>'+uniq(productos.map(p=>p.marca)).map(m=>`<option>${m}</option>`).join('');
+  $('#filtroTipo').innerHTML ='<option value="">(todos)</option>'+uniq(productos.map(p=>p.tipo)).map(t=>`<option>${t}</option>`).join('');
+  $('#filtroMarca').value=filtros.marca||''; $('#filtroTipo').value=filtros.tipo||'';
+}
+function filtered(){
+  const t=(filtros.texto||'').toLowerCase();
+  return productos
+    .filter(i=>!filtros.marca||i.marca===filtros.marca)
+    .filter(i=>!filtros.tipo ||i.tipo===filtros.tipo)
+    .filter(i=>!t||(i.nombre+' '+(i.descripcion||'')).toLowerCase().includes(t))
+    .sort((a,b)=> (a.marca||'').localeCompare(b.marca||'') || (a.nombre||'').localeCompare(b.nombre||''));
+}
+function render(){
+  refreshCombos();
+  const list=filtered();
+  $('#count').textContent=`${list.length} productos`;
+  const ph='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#eee"/><text x="50%" y="50%" text-anchor="middle" font-size="16" fill="#999">Sin foto</text></svg>');
+  $('#grid').innerHTML=list.map(p=>`
+    <div class="card">
+      <div class="imgs">
+        <img src="${p._foto1URL||ph}">
+        <img src="${p._foto2URL||ph}">
+      </div>
+      <div class="p">
+        <div class="marca">${p.marca||''}</div>
+        <div class="nombre">${p.nombre||''}</div>
+        <div class="tipo">${p.tipo||''}</div>
+        ${p.descripcion?`<div style="font-size:12px;color:#555">${p.descripcion}</div>`:''}
+      </div>
+      <div class="ft">
+        <button class="btn ghost" onclick="editItem('${p._id}')">Editar</button>
+        <button class="btn warn"  onclick="delItem('${p._id}')">Eliminar</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ================== CRUD ================== */
+async function editItem(id){
+  const rows=await idbAll(); const r=rows.find(x=>x._id===id); if(!r)return;
+  $('#f_nombre').value=r.nombre||''; $('#f_marca').value=r.marca||''; $('#f_tipo').value=r.tipo||''; $('#f_desc').value=r.descripcion||'';
+  await idbDel(id); await boot(); window.scrollTo({top:0,behavior:'smooth'});
+}
+async function delItem(id){ if(!confirm('¿Eliminar producto?'))return; await idbDel(id); await boot(); }
+$('#btnGuardar').addEventListener('click',async()=>{
+  const nombre=$('#f_nombre').value.trim(), marca=$('#f_marca').value.trim(), tipo=$('#f_tipo').value.trim(), desc=$('#f_desc').value.trim();
+  if(!nombre){alert('Falta nombre');return;}
+  const raw1=$('#f_cam1').files[0]||$('#f_foto1').files[0];
+  const raw2=$('#f_cam2').files[0]||$('#f_foto2').files[0];
+  const file1=guardUnsupportedFile(raw1), file2=guardUnsupportedFile(raw2);
+  let foto1Blob=null,foto2Blob=null;
+  if(file1) foto1Blob=await imageFileToBlobCompressed(file1);
+  if(file2) foto2Blob=await imageFileToBlobCompressed(file2);
+  const item={_id:uid(),nombre,marca,tipo,descripcion:desc};
+  if(foto1Blob)item.foto1Blob=foto1Blob;
+  if(foto2Blob)item.foto2Blob=foto2Blob;
+  await idbPut(item);
+  ['#f_nombre','#f_marca','#f_tipo','#f_desc','#f_foto1','#f_foto2','#f_cam1','#f_cam2'].forEach(id=>{$(id).value='';});
+  await boot();
+});
+
+/* ================== Filtros ================== */
+$('#filtroMarca').addEventListener('change',e=>{filtros.marca=e.target.value;render();});
+$('#filtroTipo').addEventListener('change', e=>{filtros.tipo =e.target.value;render();});
+$('#filtroTexto').addEventListener('input', e=>{filtros.texto=e.target.value;render();});
+$('#btnLimpiar').addEventListener('click',()=>{filtros.marca='';filtros.tipo='';filtros.texto='';$('#filtroMarca').value='';$('#filtroTipo').value='';$('#filtroTexto').value='';render();});
+
+/* ================== Backup / Restore ================== */
+$('#btnBackup').addEventListener('click',async()=>{
+  const rows=await idbAll(); const payload=[];
+  for(const r of rows){
+    const o={_id:r._id,nombre:r.nombre,marca:r.marca,tipo:r.tipo,descripcion:r.descripcion};
+    if(r.foto1Blob) o.foto1=await blobToDataURL(r.foto1Blob); else if(r.foto1B64) o.foto1=r.foto1B64;
+    if(r.foto2Blob) o.foto2=await blobToDataURL(r.foto2Blob); else if(r.foto2B64) o.foto2=r.foto2B64;
+    payload.push(o);
+  }
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='catalogo_admin.json';a.click();
+});
+$('#inpRestore').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{
+    const arr=JSON.parse(await f.text()); if(!Array.isArray(arr)) throw new Error('JSON inválido');
+    // limpiar DB
+    const db=await idbOpen(); await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.objectStore(STORE).clear();});
+    // cargar
+    for(const it of arr){
+      const rec={_id:it._id||uid(),nombre:it.nombre||'',marca:it.marca||'',tipo:it.tipo||'',descripcion:it.descripcion||''};
+      if(it.foto1&&/^data:image\//i.test(it.foto1)) rec.foto1Blob=await (await fetch(it.foto1)).blob();
+      if(it.foto2&&/^data:image\//i.test(it.foto2)) rec.foto2Blob=await (await fetch(it.foto2)).blob();
+      await idbPut(rec);
+    }
+    await boot(); alert('Importado correctamente');
+  }catch(err){alert('No se pudo importar: '+err.message);}
+});
+
+/* ================== JSON Cliente (filtrado) ================== */
+$('#btnJSONCliente').addEventListener('click',async()=>{
+  const ids=filtered().map(p=>p._id), rows=await idbAll(), sel=rows.filter(r=>ids.includes(r._id)), out=[];
+  for(const r of sel){
+    const o={nombre:r.nombre,marca:r.marca,tipo:r.tipo,descripcion:r.descripcion};
+    if(r.foto1Blob) o.foto1=await blobToDataURL(r.foto1Blob); else if(r.foto1B64) o.foto1=r.foto1B64;
+    if(r.foto2Blob) o.foto2=await blobToDataURL(r.foto2Blob); else if(r.foto2B64) o.foto2=r.foto2B64;
+    out.push(o);
+  }
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='catalogo_cliente.json';a.click();
+});
+
+/* ================== PDF (membrete + logo + fotos contain) ================== */
+async function fetchLogoAsDataURL(){try{const r=await fetch('logo.jpg',{cache:'no-cache'});if(!r.ok)throw 0;return await blobToDataURL(await r.blob());}catch{return null;}}
+function fitContain(w,h,maxW,maxH){const r=Math.min(maxW/w,maxH/h);return{w:Math.round(w*r),h:Math.round(h*r)};}
+async function getMetaFromBlob(b){const url=await blobToDataURL(b);const im=await loadImage(url);const fmt=b.type.includes('png')?'PNG':'JPEG';return{dataURL:url,fmt,imgW:im.width,imgH:im.height};}
+async function addImgContain(doc, blobOrDataURL, x,y,W,H){
+  if(!blobOrDataURL) return;
+  try{
+    let m;
+    if(blobOrDataURL instanceof Blob){ m=await getMetaFromBlob(blobOrDataURL); }
+    else { const im=await loadImage(blobOrDataURL); m={dataURL:blobOrDataURL,fmt:blobOrDataURL.startsWith('data:image/png')?'PNG':'JPEG',imgW:im.width,imgH:im.height}; }
+    const sz=fitContain(m.imgW,m.imgH,W,H); const ox=x+(W-sz.w)/2, oy=y+(H-sz.h)/2; doc.addImage(m.dataURL,m.fmt,ox,oy,sz.w,sz.h);
+  }catch(e){console.warn('img fail',e);}
+}
+async function addLogoContainFromDataURL(doc,dataURL,x,y,W,H){
+  if(!dataURL)return; const im=await loadImage(dataURL); const fmt=dataURL.startsWith('data:image/png')?'PNG':'JPEG'; const sz=fitContain(im.width,im.height,W,H); const ox=x+(W-sz.w)/2, oy=y+(H-sz.h)/2; doc.addImage(dataURL,fmt,ox,oy,sz.w,sz.h);
+}
+document.getElementById('btnPDF').addEventListener('click', async ()=>{
+  // Evitar PDF vacío si DB aún no cargó o está vacía
+  const rowsCheck = await idbAll();
+  if(!rowsCheck.length){
+    alert('Aún no hay productos cargados o la base no terminó de inicializar.');
+    return;
+  }
+  if(!window.jspdf){ alert('jsPDF no cargó'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc   = new jsPDF({ unit:'pt', format:'a4' }); // 595x842
+  const pageW = 595, pageH = 842, margin = 36;
+
+  // === Layout 3x2 ===
+  const gutterX = 12;                 // separación entre columnas
+  const gutterY = 10;                 // separación entre filas
+  const cols    = 3;                  // 3 columnas
+  const cellW   = (pageW - margin*2 - gutterX*(cols-1)) / cols;
+  const cellH   = 200;                // alto tarjeta
+  const imgH    = 100;                // alto máximo imagen
+
+  let y   = margin;                   // top cursor
+  let col = 0;                        // índice de columna (0..2)
+
+  // ===== Encabezado tipo membrete =====
+  const logo  = await fetchLogoAsDataURL();        // dataURL o null
+  const fecha = new Date().toLocaleDateString();
+
+  const headerH = 58;                 // alto del membrete
+  const logoBoxW = 120, logoBoxH = 42;
+  const logoX = pageW - margin - logoBoxW;
+  const logoY = y - 6;
+
+  const drawHeader = async ()=>{
+    // línea
+    doc.setDrawColor(200); doc.setLineWidth(0.5);
+    doc.line(margin, y + headerH - 14, pageW - margin, y + headerH - 14);
+
+    // textos
+    doc.setFont('helvetica','bold'); doc.setFontSize(16);
+    doc.text('Distribuidora Steiner de Martin Steiner', margin, y + 12);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text(`Fecha: ${fecha}`, margin, y + 30);
+
+    // logo contain
+    if (logo) { try { await addLogoContainFromDataURL(doc, logo, logoX, logoY, logoBoxW, logoBoxH); } catch {} }
+
+    // subtítulo
+    y = y + headerH + 6;
+    doc.setFont('helvetica','bold'); doc.setFontSize(12);
+    doc.text('Catálogo de productos', margin, y);
+    y += 14;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+
+    // reset columnas para el cuerpo
+    col = 0;
+  };
+
+  await drawHeader();
+
+  // Datos filtrados con blobs/base64
+  const rows  = await idbAll();
+  const ids   = filtered().map(p=>p._id);
+  const lista = rows
+    .filter(r => ids.includes(r._id))
+    .sort((a,b)=> (a.marca||'').localeCompare(b.marca||'') || (a.nombre||'').localeCompare(b.nombre||''));
+
+  for (const p of lista) {
+    // Salto de página si empieza una nueva fila y no entra
+    if (col === 0 && (y + cellH > pageH - margin)) {
+      doc.addPage();
+      y = margin;
+      await drawHeader();
+    }
+
+    // Posición X según columna
+    const x = margin + col * (cellW + gutterX);
+
+    // Marco
+    doc.setDrawColor(230); doc.setLineWidth(0.5);
+    doc.rect(x, y, cellW, cellH);
+
+    // Imágenes (contain, sin distorsión)
+    await addImgContain(doc, (p.foto1Blob || p.foto1B64), x+6, y+6, cellW-12, imgH);
+    await addImgContain(doc, (p.foto2Blob || p.foto2B64), x+cellW-6-70, y+6, 70, 52);
+
+    // Textos
+    let ty = y + imgH + 16;
+    doc.setFont('helvetica','bold'); doc.setFontSize(11);
+    doc.text((p.nombre||'').slice(0,90), x+8, ty); ty += 14;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text('Marca: ' + (p.marca||'-'), x+8, ty); ty += 12;
+    doc.text('Tipo: ' + (p.tipo||'-'), x+8, ty);  ty += 12;
+    if (p.descripcion) {
+      const lines = doc.splitTextToSize(p.descripcion, cellW-16);
+      lines.slice(0,4).forEach(ln => { doc.text(ln, x+8, ty); ty += 12; });
+    }
+
+    // Avance de columna/fila
+    col++;
+    if (col === cols) {
+      col = 0;
+      y  += cellH + gutterY; // nueva fila
+    }
+  }
+
+  doc.save('catalogo_fotos.pdf');
+  lastPdfBlob = doc.output('blob');
+});
+
+/* ================== Compartir PDF ================== */
+$('#btnCompartir').addEventListener('click',async()=>{
+  if(!lastPdfBlob){alert('Primero generá el PDF');return;}
+  if(navigator.canShare){const file=new File([lastPdfBlob],'catalogo_fotos.pdf',{type:'application/pdf'});try{await navigator.share({files:[file],title:'Catálogo',text:'Te envío el catálogo PDF'});}catch(_){}}else{
+    const url=URL.createObjectURL(lastPdfBlob); const a=document.createElement('a');a.href=url;a.download='catalogo_fotos.pdf';a.click(); URL.revokeObjectURL(url);
+  }
+});
+
+/* ================== Init ================== */
+boot();
+</script>
+</body>
+</html>
